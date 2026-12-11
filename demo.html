@@ -104,16 +104,7 @@
     </div>
 
     <div class="controls">
-      <select id="gameSelect" aria-label="Choose Game">
-        <option value="mario-platformer">Jumpy Jack: Zombie Valley (Platformer)</option>
-        <option value="gem-cascade-match3">Gem Cascade (Match-3)</option>
-        <option value="neon-drift-overdrive">Neon Drift (Racing)</option>
-        <option value="micro-golf-champion">Micro Golf (Tap Sports)</option>
-        <option value="timber-rush-lumberjack">Timber Rush (Tap Arcade)</option>
-        <option value="neon-arkanoid-breakout">Neon Arkanoid (Breakout)</option>
-        <option value="cyber-ninja-shadow">Cyber Ninja (Action)</option>
-      </select>
-      <input type="text" id="brandInput" class="hide-sm" placeholder="Test brand name..." style="width:140px" />
+      <input type="text" id="brandInput" placeholder="Test brand name..." style="width:155px" />
       <button class="btn btn-accent" id="openClaimBtn">🎁 Test Reward Popup</button>
       <a class="btn btn-ghost" href="./index.html#pricing">Get This (From ₹7,999)</a>
     </div>
@@ -168,28 +159,19 @@
 
 <script>
   const params = new URLSearchParams(window.location.search);
-  const GAMES = [
-    "mario-platformer",
-    "gem-cascade-match3",
-    "neon-drift-overdrive",
-    "micro-golf-champion",
-    "timber-rush-lumberjack",
-    "neon-arkanoid-breakout",
-    "cyber-ninja-shadow"
-  ];
+  const GAMES = ["mario-platformer"];
 
   let brand = (params.get("brand") || "Your Brand").trim();
   let code = (params.get("code") || "PLAY20").trim().toUpperCase();
   let offer = (params.get("offer") || "20% OFF").trim();
   let color = params.get("color") || "#f59e0b";
-  let game = GAMES.includes(params.get("game")) ? params.get("game") : GAMES[0];
+  let game = "mario-platformer";
   const webhook = params.get("webhook") || "";
 
   if (/^#[0-9a-fA-F]{6}$/.test(color)) {
     document.documentElement.style.setProperty("--accent", color);
   }
 
-  const gameSelect = document.getElementById("gameSelect");
   const brandInput = document.getElementById("brandInput");
   const gameFrame = document.getElementById("gameFrame");
   const rewardPill = document.getElementById("rewardPill");
@@ -202,7 +184,7 @@
 
   function applyState() {
     document.getElementById("brandBadge").textContent = initials(brand);
-    document.getElementById("brandTitle").textContent = `${brand} Arcade`;
+    document.getElementById("brandTitle").textContent = `${brand} Arcade — Jumpy Jack`;
     document.getElementById("offerText").textContent = offer;
     document.getElementById("pillBrand").textContent = brand;
     document.getElementById("pillOffer").textContent = offer;
@@ -211,17 +193,11 @@
     document.getElementById("couponCodeText").textContent = code;
     document.title = `${brand} — Playable Branded Game Demo`;
     brandInput.value = brand === "Your Brand" ? "" : brand;
-    gameSelect.value = game;
     const targetSrc = `./games/${game}/index.html`;
-    if (!gameFrame.getAttribute("src") || !gameFrame.getAttribute("src").endsWith(targetSrc.slice(1))) {
+    if (!gameFrame.getAttribute("src")) {
       gameFrame.src = targetSrc;
     }
   }
-
-  gameSelect.addEventListener("change", () => {
-    game = gameSelect.value;
-    gameFrame.src = `./games/${game}/index.html`;
-  });
 
   brandInput.addEventListener("input", () => {
     brand = brandInput.value.trim() || "Your Brand";
