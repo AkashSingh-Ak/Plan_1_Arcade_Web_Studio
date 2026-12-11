@@ -6,10 +6,10 @@
   <title>Akash Arcade Studio — Playable HTML5 Branded Games &amp; 48-Hr Web Sprints</title>
   <style>
     :root {
-      --bg: #050811;
+      --bg: #04070f;
       --surface: #0b1120;
-      --card: #10182b;
-      --border: rgba(148, 163, 184, 0.14);
+      --card: #10192d;
+      --border: rgba(148, 163, 184, 0.16);
       --text: #f8fafc;
       --muted: #94a3b8;
       --accent: #f59e0b;
@@ -24,10 +24,10 @@
       background:
         linear-gradient(rgba(34, 211, 238, 0.03) 1px, transparent 1px),
         linear-gradient(90deg, rgba(34, 211, 238, 0.03) 1px, transparent 1px),
-        radial-gradient(ellipse at top center, rgba(168, 85, 247, 0.14), transparent 50%),
-        radial-gradient(circle at top right, rgba(245, 158, 11, 0.12), transparent 40%),
+        radial-gradient(ellipse at top center, rgba(168, 85, 247, 0.16), transparent 48%),
+        radial-gradient(circle at top right, rgba(245, 158, 11, 0.14), transparent 38%),
         var(--bg);
-      background-size: 36px 36px, 36px 36px, 100% 100%, 100% 100%, 100% 100%;
+      background-size: 38px 38px, 38px 38px, 100% 100%, 100% 100%, 100% 100%;
       color: var(--text); line-height: 1.55;
     }
     a { color: inherit; text-decoration: none; }
@@ -36,15 +36,15 @@
     /* Nav */
     nav {
       position: sticky; top: 0; z-index: 30; backdrop-filter: blur(14px);
-      background: rgba(5, 8, 17, 0.85); border-bottom: 1px solid var(--border);
+      background: rgba(4, 7, 15, 0.86); border-bottom: 1px solid var(--border);
     }
     .nav-inner { display: flex; align-items: center; justify-content: space-between; height: 64px; gap: 16px; }
     .logo { font-weight: 900; font-size: 18px; letter-spacing: 0.3px; display: flex; align-items: center; gap: 10px; }
     .logo-mark {
-      width: 30px; height: 30px; border-radius: 8px;
+      width: 32px; height: 32px; border-radius: 9px;
       background: linear-gradient(135deg, var(--accent), var(--violet));
       display: grid; place-items: center; font-size: 16px; color: #050811; font-weight: 900;
-      box-shadow: 0 0 18px rgba(245, 158, 11, 0.35);
+      box-shadow: 0 0 20px rgba(245, 158, 11, 0.38);
     }
     .nav-links { display: flex; gap: 22px; font-size: 14px; color: var(--muted); font-weight: 600; }
     .nav-links a:hover { color: var(--cyan); }
@@ -57,38 +57,41 @@
     .btn:hover { transform: translateY(-1px); opacity: .95; }
     .btn-primary {
       background: linear-gradient(135deg, #fbbf24, #f59e0b); color: #050811;
-      box-shadow: 0 6px 24px rgba(245, 158, 11, 0.28);
+      box-shadow: 0 6px 24px rgba(245, 158, 11, 0.3);
     }
     .btn-cyan {
       background: linear-gradient(135deg, #22d3ee, #0ea5e9); color: #050811;
-      box-shadow: 0 6px 22px rgba(34, 211, 238, 0.22);
+      box-shadow: 0 6px 22px rgba(34, 211, 238, 0.25);
     }
     .btn-secondary { background: rgba(255,255,255,0.06); color: var(--text); border: 1px solid var(--border); }
 
     /* Hero */
-    .hero { padding: 64px 0 42px; text-align: center; }
+    .hero { padding: 54px 0 36px; text-align: center; }
     .pill {
       display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px;
-      background: rgba(34, 197, 94, 0.11); border: 1px solid rgba(34, 197, 94, 0.35);
-      color: #86efac; font-size: 12.5px; font-weight: 700; margin-bottom: 18px;
+      background: rgba(34, 197, 94, 0.12); border: 1px solid rgba(34, 197, 94, 0.38);
+      color: #86efac; font-size: 12.5px; font-weight: 700; margin-bottom: 16px;
     }
+    .pulse-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 10px var(--green); animation: pulse 1.8s infinite; }
+    @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .35; } }
+
     .hero h1 {
       font-size: clamp(32px, 5vw, 56px); font-weight: 900; line-height: 1.07;
-      letter-spacing: -1px; max-width: 880px; margin: 0 auto 16px;
+      letter-spacing: -1px; max-width: 900px; margin: 0 auto 14px;
     }
     .hero h1 span {
       background: linear-gradient(90deg, #fbbf24, #22d3ee);
       -webkit-background-clip: text; background-clip: text; color: transparent;
     }
-    .hero p { font-size: clamp(15.5px, 2vw, 18.5px); color: var(--muted); max-width: 690px; margin: 0 auto 26px; }
+    .hero p { font-size: clamp(15.5px, 2vw, 18.5px); color: var(--muted); max-width: 690px; margin: 0 auto 24px; }
     .hero-cta { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
 
     .stats-bar {
       display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px;
-      max-width: 780px; margin: 30px auto 0;
+      max-width: 820px; margin: 28px auto 0;
     }
     .stat {
-      background: rgba(16, 24, 43, 0.7); border: 1px solid var(--border);
+      background: rgba(16, 25, 45, 0.78); border: 1px solid var(--border);
       border-radius: 12px; padding: 12px; text-align: center;
     }
     .stat b { display: block; font-size: 20px; font-weight: 900; color: var(--cyan); }
@@ -96,49 +99,59 @@
 
     /* Instant Brand Customizer */
     .preview-box {
-      margin: 28px auto 0; max-width: 840px; background: var(--surface);
-      border: 1px solid rgba(34, 211, 238, 0.28); border-radius: 18px; padding: 20px;
+      margin: 26px auto 0; max-width: 840px; background: var(--surface);
+      border: 1px solid rgba(34, 211, 238, 0.32); border-radius: 18px; padding: 20px;
       text-align: left; box-shadow: 0 20px 50px rgba(0,0,0,0.55);
     }
     .preview-box h3 { font-size: 15px; font-weight: 800; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
-    .preview-grid { display: grid; grid-template-columns: 1.2fr 0.9fr 1.1fr auto; gap: 10px; }
+    .preview-grid { display: grid; grid-template-columns: 1.3fr 1fr auto; gap: 10px; }
     input, select {
       background: #060a14; color: var(--text); border: 1px solid var(--border);
       border-radius: 9px; padding: 10px 12px; font-size: 14px; width: 100%; outline: none;
     }
     input:focus, select:focus { border-color: var(--cyan); }
 
-    /* Flagship Spotlight */
-    .spotlight {
-      background: linear-gradient(135deg, rgba(168, 85, 247, 0.14), rgba(16, 24, 43, 0.96));
-      border: 1px solid rgba(168, 85, 247, 0.4); border-radius: 20px; padding: 26px;
-      display: grid; grid-template-columns: 110px 1fr auto; gap: 22px; align-items: center;
-      margin-bottom: 26px; box-shadow: 0 18px 45px rgba(0,0,0,0.45);
+    /* Inline Arcade Cabinet */
+    .arcade-cabinet {
+      background: linear-gradient(155deg, rgba(168, 85, 247, 0.16), rgba(16, 25, 45, 0.98));
+      border: 1px solid rgba(168, 85, 247, 0.45); border-radius: 22px; padding: 22px;
+      box-shadow: 0 22px 60px rgba(0,0,0,0.6); margin-bottom: 24px;
     }
-    .spotlight img {
-      width: 110px; height: 110px; border-radius: 18px; object-fit: cover;
-      border: 2px solid rgba(251, 191, 36, 0.5); box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+    .arcade-top {
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+      flex-wrap: wrap; margin-bottom: 16px;
     }
+    .arcade-title-wrap { display: flex; align-items: center; gap: 14px; }
+    .arcade-title-wrap img {
+      width: 68px; height: 68px; border-radius: 14px; object-fit: cover;
+      border: 2px solid rgba(251, 191, 36, 0.6);
+    }
+    .arcade-screen {
+      position: relative; width: 100%; aspect-ratio: 16 / 9; min-height: 300px; max-height: 540px;
+      border-radius: 14px; overflow: hidden; background: #03060c;
+      border: 2px solid rgba(34, 211, 238, 0.3);
+      display: grid; place-items: center;
+    }
+    .arcade-screen iframe { width: 100%; height: 100%; border: none; display: none; }
+    .arcade-screen.active iframe { display: block; }
+    .arcade-overlay {
+      text-align: center; padding: 24px; max-width: 520px;
+    }
+    .arcade-screen.active .arcade-overlay { display: none; }
 
     /* Sections */
-    section { padding: 52px 0; }
-    .sec-head { margin-bottom: 26px; }
+    section { padding: 48px 0; }
+    .sec-head { margin-bottom: 24px; }
     .sec-head h2 { font-size: 30px; font-weight: 900; letter-spacing: -0.5px; margin-bottom: 6px; }
     .sec-head p { color: var(--muted); font-size: 15.5px; }
 
-    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 18px; }
-
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; }
     .card {
       background: var(--card); border: 1px solid var(--border); border-radius: 16px;
-      padding: 18px; display: flex; flex-direction: column; gap: 12px;
+      padding: 20px; display: flex; flex-direction: column; gap: 12px;
       transition: border-color .15s, transform .15s, box-shadow .15s;
     }
-    .card:hover { border-color: rgba(34, 211, 238, 0.5); transform: translateY(-3px); box-shadow: 0 14px 32px rgba(0,0,0,0.45); }
-    .game-head { display: flex; gap: 14px; align-items: center; }
-    .game-icon {
-      width: 64px; height: 64px; border-radius: 14px; object-fit: cover; flex-shrink: 0;
-      border: 1px solid rgba(255,255,255,0.16); background: #050811;
-    }
+    .card:hover { border-color: rgba(34, 211, 238, 0.5); transform: translateY(-2px); box-shadow: 0 14px 32px rgba(0,0,0,0.45); }
     .tag {
       display: inline-block; width: fit-content; font-size: 10.5px; font-weight: 800; text-transform: uppercase;
       letter-spacing: 0.7px; padding: 3px 8px; border-radius: 6px;
@@ -146,14 +159,17 @@
     }
     .tag-amber { background: rgba(245, 158, 11, 0.16); color: #fbbf24; }
     .tag-purple { background: rgba(168, 85, 247, 0.18); color: #d8b4fe; }
-    .card h3 { font-size: 18px; font-weight: 800; margin-top: 3px; }
+    .card h3 { font-size: 18px; font-weight: 800; }
     .card p { font-size: 13.8px; color: var(--muted); flex: 1; }
     .specs { display: flex; gap: 6px; flex-wrap: wrap; }
-    .spec { font-family: ui-monospace, SFMono-Regular, monospace; font-size: 11px; color: #cbd5e1; background: rgba(255,255,255,0.05); padding: 2px 7px; border-radius: 5px; }
+    .spec { font-family: ui-monospace, SFMono-Regular, monospace; font-size: 11px; color: #cbd5e1; background: rgba(255,255,255,0.06); padding: 2px 7px; border-radius: 5px; }
+
+    /* Lead-Capture Flow Strip */
+    .flow-step-num { font-size: 12px; font-weight: 900; color: var(--accent); letter-spacing: 1px; }
 
     /* Tools Banner */
     .suite-card {
-      background: linear-gradient(135deg, rgba(34, 211, 238, 0.12), rgba(16, 24, 43, 0.96));
+      background: linear-gradient(135deg, rgba(34, 211, 238, 0.13), rgba(16, 25, 45, 0.96));
       border: 1px solid rgba(34, 211, 238, 0.35); border-radius: 18px; padding: 26px;
       display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap;
     }
@@ -165,20 +181,41 @@
     .price small { font-size: 13px; font-weight: 600; color: var(--muted); }
     ul.bullets { list-style: none; display: flex; flex-direction: column; gap: 8px; font-size: 13.8px; color: #cbd5e1; margin: 6px 0 10px; }
     ul.bullets li::before { content: "✓ "; color: var(--green); font-weight: 900; }
-    .featured { border: 2px solid var(--accent); box-shadow: 0 12px 38px rgba(245, 158, 11, 0.12); }
+    .featured { border: 2px solid var(--accent); box-shadow: 0 12px 38px rgba(245, 158, 11, 0.14); }
 
     /* Book */
     .book-box {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 18px;
+      background: var(--surface); border: 1px solid rgba(245, 158, 11, 0.3); border-radius: 18px;
       padding: 32px; text-align: center;
     }
     .book-box h2 { font-size: 28px; font-weight: 900; margin-bottom: 10px; }
-    .book-box p { color: var(--muted); max-width: 580px; margin: 0 auto 22px; }
+    .book-box p { color: var(--muted); max-width: 600px; margin: 0 auto 20px; }
+    .upi-pill {
+      display: inline-flex; align-items: center; gap: 10px; background: rgba(255,255,255,0.05);
+      border: 1px dashed var(--accent); border-radius: 12px; padding: 10px 16px; margin-bottom: 20px;
+      font-family: ui-monospace, SFMono-Regular, monospace; font-size: 14px; flex-wrap: wrap; justify-content: center;
+    }
+
+    /* Booking Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.84); backdrop-filter: blur(8px);
+      display: none; place-items: center; padding: 16px; z-index: 60;
+    }
+    .modal-backdrop.open { display: grid; }
+    .modal {
+      width: 100%; max-width: 450px; background: var(--surface); border: 1px solid rgba(245,158,11,0.4);
+      border-radius: 18px; padding: 24px; box-shadow: 0 24px 60px rgba(0,0,0,0.75);
+    }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .close-btn { background: none; border: none; color: var(--muted); font-size: 24px; cursor: pointer; line-height: 1; }
+    .upi-box {
+      background: rgba(245,158,11,0.1); border: 1px dashed var(--accent); border-radius: 12px;
+      padding: 14px; margin: 14px 0; text-align: center;
+    }
 
     footer { border-top: 1px solid var(--border); padding: 26px 0; text-align: center; color: var(--muted); font-size: 13px; }
 
     @media (max-width: 820px) {
-      .spotlight { grid-template-columns: 1fr; text-align: center; justify-items: center; }
       .preview-grid { grid-template-columns: 1fr; }
       .stats-bar { grid-template-columns: repeat(2, 1fr); }
       .nav-links { display: none; }
@@ -191,28 +228,29 @@
   <div class="container nav-inner">
     <a href="#" class="logo"><span class="logo-mark">🎮</span> Akash Arcade Studio</a>
     <div class="nav-links">
-      <a href="#games">Flagship Game</a>
-      <a href="#dev">Web &amp; Tool Sprints</a>
+      <a href="#games">Play Live</a>
+      <a href="#flow">How It Converts</a>
+      <a href="#dev">Web Sprints</a>
       <a href="#pricing">Pricing</a>
-      <a href="#book">Book Slot</a>
     </div>
-    <a href="#book" class="btn btn-primary" style="padding:8px 14px; font-size:13px;">Book Slot • From ₹7,999</a>
+    <button class="btn btn-primary open-book-btn" data-pkg="Starter Branded Game (₹7,999)" data-adv="4000" style="padding:8px 14px; font-size:13px;">Book Slot • From ₹7,999</button>
   </div>
 </nav>
 
 <header class="hero">
   <div class="container">
-    <div class="pill">● Open For 48-Hour Builds • Zero Monthly SaaS Fees</div>
+    <div class="pill"><span class="pulse-dot"></span> 2 Build Slots Open This Week • 24–48 Hr Delivery</div>
     <h1>Playable <span>HTML5 Mini-Games</span> &amp; 48-Hr Web Apps Built To Convert</h1>
-    <p>Custom-branded browser games (60 FPS mobile + desktop) with built-in coupon &amp; lead capture, plus rapid React/Vite dev sprints. Own the code outright from ₹7,999.</p>
+    <p>Interactive browser games with custom character art, coupon unlocks, and WhatsApp/Sheet lead capture—plus fast React/Vite engineering sprints. Own the source code from ₹7,999.</p>
     <div class="hero-cta">
-      <a href="./demo.html?game=mario-platformer" class="btn btn-primary">▶ Play Jumpy Jack Demo</a>
+      <a href="#games" class="btn btn-primary">▶ Play Live Demo Below</a>
       <a href="./tools/index.html" class="btn btn-cyan">⚡ Open OmniFlow Web Suite</a>
+      <a href="https://wa.me/919953742720?text=Hi%20Akash%2C%20I%20saw%20your%20arcade%20showcase%20and%20want%20to%20discuss%20a%20project." target="_blank" rel="noopener" class="btn btn-secondary">💬 WhatsApp Now</a>
     </div>
 
     <div class="stats-bar">
-      <div class="stat"><b>Flagship</b><span>Custom Character Art</span></div>
-      <div class="stat"><b>60 FPS</b><span>Zero-Install Mobile &amp; PC</span></div>
+      <div class="stat"><b>60 FPS</b><span>Canvas Engine (No Lag)</span></div>
+      <div class="stat"><b>Zero Install</b><span>Works In Any Browser</span></div>
       <div class="stat"><b>24–48 Hr</b><span>Brand Reskin Delivery</span></div>
       <div class="stat"><b>₹7,999</b><span>Starter Launch Price</span></div>
     </div>
@@ -220,13 +258,13 @@
     <!-- Instant Brand Customizer -->
     <div class="preview-box" id="demo">
       <h3>
-        <span>⚡ Preview Jumpy Jack With Your Brand Name In 5 Seconds</span>
-        <span style="font-size:12px; color:var(--cyan); font-weight:600;">Live URL preview • Shareable link</span>
+        <span>⚡ Test Jumpy Jack With Your Brand Name In 5 Seconds</span>
+        <span style="font-size:12px; color:var(--cyan); font-weight:600;">Shareable branded preview URL</span>
       </h3>
-      <div class="preview-grid" style="grid-template-columns: 1.3fr 1fr auto;">
+      <div class="preview-grid">
         <input id="qBrand" type="text" placeholder="Your brand name (e.g. Blue Tokai)" />
-        <input id="qCode" type="text" placeholder="Coupon (e.g. BREW20)" />
-        <button id="launchCustomBtn" class="btn btn-primary">Launch Demo →</button>
+        <input id="qCode" type="text" placeholder="Coupon code (e.g. BREW20)" />
+        <button id="launchCustomBtn" class="btn btn-primary">Launch Branded Demo →</button>
       </div>
     </div>
   </div>
@@ -236,25 +274,38 @@
   <div class="container">
     <div class="sec-head">
       <h2>Flagship Playable Demo</h2>
-      <p>Play our flagship engine below. Every client build ships with custom character art, mobile touch controls, sound FX, and coupon lead capture.</p>
+      <p>Play right inside the frame below or open the full branded experience. We swap the hero, enemies, and collectibles to match your brand.</p>
     </div>
 
-    <!-- Flagship Spotlight -->
-    <div class="spotlight">
-      <img src="./games/mario-platformer/icon.png" alt="Jumpy Jack Zombie Valley" />
-      <div>
-        <span class="tag tag-purple">Flagship Showcase • Action Platformer</span>
-        <h3 style="font-size:24px; font-weight:900; margin:6px 0;">Jumpy Jack: Zombie Valley</h3>
-        <p style="color:var(--muted); font-size:14.5px; margin-bottom:10px;">Multi-level side-scrolling platformer with custom hand-crafted character art, boss fights, power-ups, and responsive touch + keyboard controls. We swap the hero, enemies, and collectibles with your brand mascot &amp; products.</p>
-        <div class="specs">
-          <span class="spec">CUSTOM CHARACTER ART</span>
-          <span class="spec">MOBILE D-PAD + PC</span>
-          <span class="spec">COUPON POPUP READY</span>
+    <!-- Inline Arcade Cabinet -->
+    <div class="arcade-cabinet">
+      <div class="arcade-top">
+        <div class="arcade-title-wrap">
+          <img src="./games/mario-platformer/icon.png" alt="Jumpy Jack Zombie Valley" />
+          <div>
+            <span class="tag tag-purple">Flagship Engine • Action Platformer</span>
+            <h3 style="font-size:22px; font-weight:900; margin-top:4px;">Jumpy Jack: Zombie Valley</h3>
+            <div class="specs" style="margin-top:6px;">
+              <span class="spec">CUSTOM CHARACTER ART</span>
+              <span class="spec">MOBILE TOUCH + PC</span>
+              <span class="spec">COUPON LEAD CAPTURE</span>
+            </div>
+          </div>
+        </div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button id="playInlineBtn" class="btn btn-primary">▶ Load &amp; Play Here</button>
+          <a href="./demo.html?game=mario-platformer" class="btn btn-secondary">Open Full Branded Mode ↗</a>
         </div>
       </div>
-      <div style="display:flex; flex-direction:column; gap:8px;">
-        <a href="./demo.html?game=mario-platformer" class="btn btn-primary">▶ Play Jumpy Jack</a>
-        <a href="#pricing" class="btn btn-secondary" style="font-size:12.5px;">Brand This (₹7,999)</a>
+
+      <div class="arcade-screen" id="arcadeScreen">
+        <div class="arcade-overlay">
+          <div style="font-size:38px; margin-bottom:8px;">🕹️</div>
+          <h4 style="font-size:20px; font-weight:800; margin-bottom:6px;">Ready To Play Jumpy Jack: Zombie Valley</h4>
+          <p style="font-size:13.5px; color:var(--muted); margin-bottom:16px;">Click below to boot the live HTML5 Canvas build right here (keyboard arrows/WASD or on-screen touch controls).</p>
+          <button id="playOverlayBtn" class="btn btn-cyan">Boot Game Engine ▶</button>
+        </div>
+        <iframe id="inlineGameFrame" title="Jumpy Jack Zombie Valley Live"></iframe>
       </div>
     </div>
 
@@ -262,17 +313,15 @@
       <div class="card">
         <span class="tag tag-amber">Built To Order • D2C Drops</span>
         <h3>Mascot Platformer</h3>
-        <p>Your brand mascot jumps, collects your products, dodges hazards, and unlocks a checkout discount code at level clear.</p>
+        <p>Your brand mascot runs, collects your products, dodges hazards, and unlocks a checkout coupon on level clear.</p>
         <div class="specs"><span class="spec">CUSTOM SPRITES</span><span class="spec">48-HR BUILD</span></div>
       </div>
-
       <div class="card">
         <span class="tag">Built To Order • Retail &amp; FMCG</span>
         <h3>Product Match &amp; Catch</h3>
-        <p>20-second casual tap/swipe challenge featuring your SKUs, flavors, or icons—built for Instagram bio &amp; QR promos.</p>
+        <p>20-second casual tap/swipe challenge featuring your SKUs, flavors, or icons—built for bio links &amp; QR promos.</p>
         <div class="specs"><span class="spec">1-FINGER PLAY</span><span class="spec">LEAD CAPTURE</span></div>
       </div>
-
       <div class="card">
         <span class="tag tag-purple">Built To Order • Agencies</span>
         <h3>Campaign Arcade Pack</h3>
@@ -283,11 +332,37 @@
   </div>
 </section>
 
+<section id="flow" style="padding-top:16px;">
+  <div class="container">
+    <div class="sec-head">
+      <h2>How A 20-Second Game Pays For Itself</h2>
+      <p>Static 10% off popups get ignored. Interactive gameplay drives engagement before asking for WhatsApp or email.</p>
+    </div>
+    <div class="grid-3">
+      <div class="card">
+        <div class="flow-step-num">STEP 01</div>
+        <h3>Play In 1 Click</h3>
+        <p>Customer taps your store banner, Instagram bio, or QR code. Loads instantly in mobile browser—no app download.</p>
+      </div>
+      <div class="card">
+        <div class="flow-step-num">STEP 02</div>
+        <h3>Unlock Brand Reward</h3>
+        <p>After playing, a branded popup asks for their name + WhatsApp/email to unlock their exclusive discount code.</p>
+      </div>
+      <div class="card">
+        <div class="flow-step-num">STEP 03</div>
+        <h3>Sync Leads At ₹0 Cost</h3>
+        <p>Every lead syncs directly to your Google Sheet, webhook, or WhatsApp—zero recurring SaaS fees.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
 <section id="dev">
   <div class="container">
     <div class="sec-head">
       <h2>48-Hour Web Apps &amp; Internal Tool Sprints</h2>
-      <p>Need fast frontend engineering instead of a game? Test a full multi-tool browser app I built and shipped.</p>
+      <p>Need fast React/Vite engineering instead of a game? Test a full multi-tool browser platform I built and shipped.</p>
     </div>
 
     <div class="suite-card">
@@ -313,7 +388,7 @@
   <div class="container">
     <div class="sec-head">
       <h2>Starter-Friendly Fixed Pricing</h2>
-      <p>Minimum upfront rates for rapid turnaround. 50% UPI advance to start, 50% after you test the live link.</p>
+      <p>50% UPI advance to start, 50% only after you test and approve the live staging link.</p>
     </div>
 
     <div class="grid-3">
@@ -322,12 +397,12 @@
         <h3>Branded Mini-Game</h3>
         <div class="price">₹7,999 <small>one-time</small></div>
         <ul class="bullets">
-          <li>Any 1 HTML5 game branded with your logo &amp; colors</li>
+          <li>1 HTML5 game branded with your logo &amp; colors</li>
           <li>Coupon reward popup + email/WhatsApp capture</li>
           <li>Free Google Sheet lead sync + embed snippet</li>
           <li>Live staging link in 24–48 hours</li>
         </ul>
-        <a href="#book" class="btn btn-primary">Book Starter Slot →</a>
+        <button class="btn btn-primary open-book-btn" data-pkg="Branded Mini-Game (₹7,999)" data-adv="4000">Book Starter Slot →</button>
       </div>
 
       <div class="card">
@@ -340,7 +415,7 @@
           <li>Full standalone source code ownership</li>
           <li>Delivered in 48–72 hours</li>
         </ul>
-        <a href="#book" class="btn btn-secondary">Book Agency Pack →</a>
+        <button class="btn btn-secondary open-book-btn" data-pkg="3-Game White-Label Pack (₹19,999)" data-adv="10000">Book Agency Pack →</button>
       </div>
 
       <div class="card">
@@ -353,7 +428,7 @@
           <li>Mobile-ready, deployed on free-tier hosting</li>
           <li>48-hour sprint delivery</li>
         </ul>
-        <a href="#book" class="btn btn-secondary">Scope Your Sprint →</a>
+        <button class="btn btn-secondary open-book-btn" data-pkg="48-Hr Dev / Tool Sprint (₹9,999+)" data-adv="5000">Scope Your Sprint →</button>
       </div>
     </div>
   </div>
@@ -362,42 +437,99 @@
 <section id="book">
   <div class="container">
     <div class="book-box">
-      <h2>Lock Your 48-Hour Build Slot</h2>
-      <p>Send your brand name, chosen game, or 3-line sprint brief. First live preview within 24 hours of 50% UPI advance.</p>
+      <h2>Lock Your 48-Hour Build Slot Today</h2>
+      <p>Send your brand name or 3-line sprint brief on WhatsApp or Email. First live staging preview in 24 hours.</p>
+      <div class="upi-pill">
+        <span>UPI ID: <strong>9953742720@jupiteraxis</strong></span>
+        <button id="copyUpiMain" class="btn btn-primary" style="padding:5px 11px; font-size:12px;">Copy UPI</button>
+      </div>
       <div class="hero-cta">
-        <a id="waBtn" href="https://wa.me/?text=Hi%20Akash%2C%20saw%20your%20arcade%20showcase%20and%20want%20to%20book%20a%20slot." target="_blank" rel="noopener" class="btn btn-primary">💬 Message on WhatsApp</a>
-        <a id="mailBtn" href="mailto:?subject=48-Hr%20Build%20Slot%20Inquiry" class="btn btn-secondary">✉️ Send Email Brief</a>
+        <a href="https://wa.me/919953742720?text=Hi%20Akash%2C%20saw%20your%20arcade%20showcase%20and%20want%20to%20book%20a%2048-hr%20slot." target="_blank" rel="noopener" class="btn btn-primary">💬 WhatsApp: +91 9953742720</a>
+        <a href="mailto:as995374@gmail.com?subject=48-Hr%20Build%20Slot%20Inquiry" class="btn btn-secondary">✉️ as995374@gmail.com</a>
         <a href="https://github.com/AkashSingh-Ak" target="_blank" rel="noopener" class="btn btn-secondary">GitHub: AkashSingh-Ak</a>
       </div>
-      <p style="font-size:12px; margin-top:16px; margin-bottom:0;">Payments: UPI / Razorpay • 50% advance to start, 50% on live approval.</p>
     </div>
   </div>
 </section>
 
 <footer>
-  <div class="container">Akash Arcade Studio • Playable HTML5 Games &amp; 48-Hr Web Sprints</div>
+  <div class="container">Akash Arcade Studio • WhatsApp +91 9953742720 • as995374@gmail.com</div>
 </footer>
 
+<!-- Booking & UPI Modal -->
+<div class="modal-backdrop" id="bookModal">
+  <div class="modal">
+    <div class="modal-head">
+      <div>
+        <span class="tag tag-amber">Reserve Build Slot</span>
+        <h3 id="modalPkgTitle" style="font-size:20px; font-weight:900; margin-top:4px;">Branded Mini-Game (₹7,999)</h3>
+      </div>
+      <button class="close-btn" id="closeBookModal" aria-label="Close">&times;</button>
+    </div>
+    <p style="font-size:13.5px; color:var(--muted);">Send a quick brief on WhatsApp first, or pay the 50% advance (<strong id="modalAdvText" style="color:#fbbf24;">₹4,000</strong>) via UPI to start immediately.</p>
+    <div class="upi-box">
+      <div style="font-size:11.5px; color:var(--muted); margin-bottom:4px;">DIRECT UPI PAYMENT</div>
+      <div style="font-family:ui-monospace,monospace; font-size:16px; font-weight:800; color:#fbbf24; margin-bottom:10px;">9953742720@jupiteraxis</div>
+      <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
+        <button id="modalCopyUpi" class="btn btn-secondary" style="padding:7px 12px; font-size:12.5px;">Copy UPI ID</button>
+        <a id="modalUpiLink" href="upi://pay?pa=9953742720@jupiteraxis&pn=Akash%20Singh&am=4000&cu=INR" class="btn btn-primary" style="padding:7px 12px; font-size:12.5px;">Open UPI App ↗</a>
+      </div>
+    </div>
+    <a id="modalWaLink" href="#" target="_blank" rel="noopener" class="btn btn-cyan" style="width:100%; justify-content:center;">💬 Send Brand Brief on WhatsApp →</a>
+  </div>
+</div>
+
 <script>
-  const CONTACT = {
-    whatsappNumber: "",
-    email: ""
-  };
-
-  if (CONTACT.whatsappNumber) {
-    document.getElementById("waBtn").href =
-      `https://wa.me/${CONTACT.whatsappNumber}?text=${encodeURIComponent("Hi Akash, saw your arcade showcase and want to book a 48-hr slot.")}`;
+  // Inline game launcher (avoids heavy preload/audio until user clicks)
+  function bootInlineGame() {
+    const screen = document.getElementById("arcadeScreen");
+    const frame = document.getElementById("inlineGameFrame");
+    if (!frame.getAttribute("src")) {
+      frame.src = "./games/mario-platformer/index.html";
+    }
+    screen.classList.add("active");
+    document.getElementById("playInlineBtn").textContent = "Playing Inline ✓";
   }
-  if (CONTACT.email) {
-    document.getElementById("mailBtn").href =
-      `mailto:${CONTACT.email}?subject=${encodeURIComponent("48-Hr Build Slot Inquiry")}`;
-  }
+  document.getElementById("playInlineBtn").addEventListener("click", bootInlineGame);
+  document.getElementById("playOverlayBtn").addEventListener("click", bootInlineGame);
 
+  // Instant customizer
   document.getElementById("launchCustomBtn").addEventListener("click", () => {
     const brand = document.getElementById("qBrand").value.trim() || "Your Brand";
     const code = (document.getElementById("qCode").value.trim() || "PLAY20").toUpperCase();
     window.location.href = `./demo.html?brand=${encodeURIComponent(brand)}&code=${encodeURIComponent(code)}&game=mario-platformer`;
   });
+
+  // Copy UPI
+  function bindCopy(btnId) {
+    const btn = document.getElementById(btnId);
+    btn.addEventListener("click", () => {
+      navigator.clipboard?.writeText("9953742720@jupiteraxis");
+      const old = btn.textContent;
+      btn.textContent = "Copied ✓";
+      setTimeout(() => btn.textContent = old, 1600);
+    });
+  }
+  bindCopy("copyUpiMain");
+  bindCopy("modalCopyUpi");
+
+  // Booking Modal
+  const bookModal = document.getElementById("bookModal");
+  document.querySelectorAll(".open-book-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const pkg = btn.dataset.pkg;
+      const adv = btn.dataset.adv || "4000";
+      document.getElementById("modalPkgTitle").textContent = pkg;
+      document.getElementById("modalAdvText").textContent = `₹${Number(adv).toLocaleString("en-IN")}`;
+      document.getElementById("modalUpiLink").href =
+        `upi://pay?pa=9953742720@jupiteraxis&pn=Akash%20Singh&am=${adv}&cu=INR&tn=${encodeURIComponent(pkg)}`;
+      document.getElementById("modalWaLink").href =
+        `https://wa.me/919953742720?text=${encodeURIComponent(`Hi Akash, I want to book: ${pkg}. Here is my brief:`)}`;
+      bookModal.classList.add("open");
+    });
+  });
+  document.getElementById("closeBookModal").addEventListener("click", () => bookModal.classList.remove("open"));
+  bookModal.addEventListener("click", (e) => { if (e.target === bookModal) bookModal.classList.remove("open"); });
 </script>
 </body>
 </html>
