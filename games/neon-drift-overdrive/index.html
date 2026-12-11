@@ -1,0 +1,1071 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Neon Drift Overdrive - 20-Stage Cyber Highway</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; user-select: none; }
+    body {
+      background: radial-gradient(circle at center, #110d24 0%, #05040a 100%);
+      color: #fff; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      min-height: 100vh; overflow: hidden;
+    }
+    #game-container {
+      position: relative; width: 100vw; max-width: 860px; height: 590px; max-height: 94vh;
+      box-shadow: 0 0 50px rgba(255, 0, 127, 0.4), 0 0 100px rgba(0, 240, 255, 0.25);
+      border: 3px solid #ff007f; border-radius: 12px; overflow: hidden; background: #0d0f18;
+    }
+    canvas { display: block; width: 100%; height: 100%; }
+    #ui-overlay {
+      position: absolute; inset: 0; pointer-events: none;
+      display: flex; flex-direction: column; justify-content: space-between; padding: 12px 16px; z-index: 10;
+    }
+    .hud-top { display: flex; justify-content: space-between; align-items: flex-start; }
+    .bar-container {
+      background: rgba(13, 15, 26, 0.9); border: 1px solid #ff007f; border-radius: 6px;
+      padding: 6px 10px; display: flex; flex-direction: column; gap: 3px; min-width: 220px;
+    }
+    .bar-row { display: flex; justify-content: space-between; font-size: 10.5px; font-weight: bold; }
+    .bar-outer { width: 100%; height: 9px; background: #181926; border-radius: 5px; overflow: hidden; }
+    .bar-inner-hp { width: 100%; height: 100%; background: linear-gradient(90deg, #ff007f, #00f0ff); transition: width 0.15s; }
+    .bar-inner-nitro { width: 100%; height: 100%; background: linear-gradient(90deg, #ffd600, #ff6d00); transition: width 0.15s; }
+    .mission-box {
+      background: rgba(13, 15, 26, 0.9); border: 1px solid #00f0ff; border-radius: 8px;
+      padding: 7px 12px; text-align: right; font-size: 11.5px;
+    }
+    .hud-bottom { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 24px; }
+    .weapon-badge {
+      background: rgba(13, 15, 26, 0.9); border: 1px solid #ff007f; border-radius: 6px;
+      padding: 5px 12px; font-size: 12px; font-weight: bold; display: flex; gap: 8px; align-items: center;
+    }
+    .screen-modal {
+      position: absolute; inset: 0; background: rgba(5, 7, 15, 0.95);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; padding: 14px 20px; pointer-events: auto; z-index: 30; overflow-y: auto;
+    }
+    .screen-modal.hidden { display: none; }
+    .title-banner { font-size: 32px; color: #ff007f; font-weight: 900; text-shadow: 0 0 20px #ff007f; }
+    .btn {
+      background: linear-gradient(135deg, #ff007f, #00f0ff); color: #fff; font-size: 15px; font-weight: 800;
+      padding: 10px 30px; border: none; border-radius: 30px; cursor: pointer; letter-spacing: 1.5px;
+      box-shadow: 0 0 20px rgba(255, 0, 127, 0.5); transition: all 0.2s;
+    }
+    .btn:hover { transform: scale(1.05); }
+    .controls-help { background: rgba(0,0,0,0.45); border: 1px solid #2b2040; padding: 8px 14px; border-radius: 6px; font-size: 11.5px; color: #cbd5e1; }
+    .key-badge { background: #201230; border: 1px solid #ff007f60; padding: 1px 6px; border-radius: 3px; color: #00f0ff; font-weight: bold; }
+    
+    /* === SHARED PROGRESSION, 20-LEVEL SELECT & CHARACTER BUILDUP UI === */
+    .fa-modal-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 8px;
+      justify-content: center;
+    }
+    .fa-tab-btn {
+      background: #141c2b;
+      border: 1px solid #2c3b55;
+      color: #94a3b8;
+      padding: 6px 16px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .fa-tab-btn.active {
+      background: #ff007f;
+      color: #050810;
+      border-color: #ff007f;
+      box-shadow: 0 0 12px #ff007f60;
+    }
+    .fa-level-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 5px;
+      width: 100%;
+      max-width: 580px;
+      margin: 6px auto 10px;
+    }
+    .fa-lvl-btn {
+      background: #141c2b;
+      border: 1px solid #2c3b55;
+      color: #cbd5e1;
+      border-radius: 6px;
+      padding: 5px 4px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1px;
+    }
+    .fa-lvl-btn:hover:not(:disabled) {
+      border-color: #ff007f;
+      transform: translateY(-2px);
+      box-shadow: 0 0 10px #ff007f40;
+    }
+    .fa-lvl-btn.active {
+      border: 2px solid #ff007f;
+      background: #ff007f25;
+      color: #fff;
+    }
+    .fa-lvl-btn.cleared {
+      border-color: #00e676;
+      color: #00e676;
+    }
+    .fa-lvl-btn.boss {
+      border-color: #ff5252;
+    }
+    .fa-lvl-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+    .fa-char-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: rgba(15, 22, 36, 0.92);
+      border: 1px solid #ff007f60;
+      border-radius: 8px;
+      padding: 7px 14px;
+      width: 100%;
+      max-width: 620px;
+      margin: 4px auto 8px;
+      font-size: 12px;
+    }
+    .fa-xp-bar {
+      flex: 1;
+      height: 8px;
+      background: #0a0f18;
+      border-radius: 4px;
+      overflow: hidden;
+      border: 1px solid #2d3d56;
+    }
+    .fa-xp-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #ff007f, #ffd600);
+      transition: width 0.25s ease;
+    }
+    .fa-shop-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      width: 100%;
+      max-width: 680px;
+      margin: 8px auto 10px;
+    }
+    .fa-upg-card {
+      background: #121a28;
+      border: 1px solid #2b3b54;
+      border-radius: 8px;
+      padding: 7px 5px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 3px;
+      font-size: 11px;
+    }
+    .fa-upg-title { font-weight: 800; color: #ff007f; font-size: 10.5px; }
+    .fa-upg-desc { color: #94a3b8; font-size: 9.5px; min-height: 22px; line-height: 1.2; }
+    .fa-upg-pips { display: flex; gap: 2px; margin: 2px 0; }
+    .fa-pip { width: 9px; height: 5px; background: #263248; border-radius: 2px; }
+    .fa-pip.on { background: #ffd600; box-shadow: 0 0 4px #ffd600; }
+    .fa-upg-btn {
+      background: linear-gradient(180deg, #ffd600, #ff9100);
+      color: #090d14;
+      border: none;
+      border-radius: 4px;
+      padding: 4px 6px;
+      font-size: 10px;
+      font-weight: 900;
+      cursor: pointer;
+      width: 100%;
+    }
+    .fa-upg-btn:disabled {
+      background: #232d3f;
+      color: #64748b;
+      cursor: not-allowed;
+    }
+    .fa-hud-char {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 800;
+      color: #ffd600;
+      background: rgba(10, 15, 25, 0.88);
+      border: 1px solid #ff007f50;
+      border-radius: 6px;
+      padding: 3px 9px;
+    }
+    .fa-toolbar {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 6px;
+    }
+    .fa-mini-btn {
+      background: #1b2538;
+      border: 1px solid #354764;
+      color: #e2e8f0;
+      padding: 5px 11px;
+      border-radius: 5px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .fa-mini-btn:hover {
+      border-color: #ff007f;
+      color: #fff;
+    }
+    .fa-quick-bar {
+      position: absolute;
+      bottom: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 6px;
+      pointer-events: auto;
+      z-index: 18;
+    }
+    .fa-quick-pill {
+      background: rgba(12, 18, 30, 0.88);
+      border: 1px solid #ff007f55;
+      color: #e2e8f0;
+      padding: 3px 10px;
+      border-radius: 14px;
+      font-size: 10.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .fa-quick-pill:hover { border-color: #ff007f; color: #fff; }
+    .fa-hidden { display: none !important; }
+    
+  </style>
+</head>
+<body>
+  <div id="game-container">
+    <canvas id="gameCanvas" width="860" height="590"></canvas>
+    <div id="ui-overlay">
+      <div class="hud-top">
+        <div class="bar-container">
+          <div class="bar-row"><span style="color:#ff007f">CHASSIS</span><span id="hp-val">220 / 220</span></div>
+          <div class="bar-outer"><div id="hp-bar" class="bar-inner-hp"></div></div>
+          <div class="bar-row"><span style="color:#ffd600">NITRO</span><span id="nitro-val">100%</span></div>
+          <div class="bar-outer"><div id="nitro-bar" class="bar-inner-nitro"></div></div>
+        </div>
+        <div class="fa-hud-char" id="hud-char">LV.1 RECRUIT</div>
+        <div class="mission-box">
+          <div style="font-weight:800;color:#ff007f" id="stage-title">STAGE 1 / 20</div>
+          <div>Wrecks: <span id="kills-val" style="color:#ff007f;font-weight:bold">0/8</span> &nbsp;|&nbsp; Drift Pts: <span id="points-val" style="color:#ffd600;font-weight:bold">0/400</span></div>
+          <div id="gate-badge" style="color:#ff5252;font-weight:bold;margin-top:2px">FINISH GATE: LOCKED 🔒</div>
+        </div>
+      </div>
+      <div class="hud-bottom">
+        <div class="weapon-badge"><span>WEAPON:</span><span style="color:#ff007f" id="weapon-name">BUMPER RAM</span><span id="weapon-ammo" style="color:#ffd600">INF</span></div>
+        <div class="weapon-badge"><span>SPEED:</span><span style="color:#00f0ff;font-size:15px" id="speed-val">180 KM/H</span></div>
+      </div>
+    </div>
+    
+    <!-- Quick In-Game Toolbar -->
+    <div class="fa-quick-bar">
+      <button class="fa-quick-pill" id="fa-btn-armory-live" title="Open Armory & Level Select">⚙ ARMORY / LEVELS</button>
+      <button class="fa-quick-pill" id="fa-btn-mute">🔊 SOUND</button>
+    </div>
+
+    <!-- Start / Campaign Hub Modal -->
+    <div id="start-screen" class="screen-modal">
+      <h1 class="title-banner" style="font-size:32px;margin-bottom:2px">NEON DRIFT OVERDRIVE</h1>
+      <p style="font-size:12.5px;color:#ffd600;margin-bottom:8px;font-weight:700">CYBER HIGHWAY RACER • 20 STAGES • 20 LEVELS</p>
+      <div class="fa-char-banner" id="fa-start-charbar"></div>
+      <div class="fa-modal-tabs">
+        <button class="fa-tab-btn active" id="fa-tab-levels">🗺️ 20-LEVEL CAMPAIGN</button>
+        <button class="fa-tab-btn" id="fa-tab-shop">⚔️ HERO ARMORY (UPGRADES)</button>
+      </div>
+      <div id="fa-pane-levels" style="width:100%">
+        <div class="fa-level-grid" id="fa-level-grid"></div>
+        <div class="fa-toolbar">
+          <button class="fa-mini-btn" id="fa-btn-unlock-all">🔓 UNLOCK ALL 20 (PRACTICE)</button>
+          <span id="fa-biome-label" style="font-size:11.5px;color:#94a3b8;align-self:center"></span>
+        </div>
+      </div>
+      <div id="fa-pane-shop" class="fa-hidden" style="width:100%">
+        <div class="fa-shop-grid" id="fa-start-shop"></div>
+        <p style="font-size:11px;color:#94a3b8;margin-bottom:4px">Upgrade Armor, Power, Agility, Cadence & Apex Tech! Visual character aura evolves as you power up.</p>
+      </div>
+      <div style="margin-top:8px;display:flex;gap:10px;align-items:center;justify-content:center">
+        <button id="btn-start" class="btn">IGNITE ENGINE</button>
+      </div>
+      <div class="controls-help" style="margin-top:8px;padding:7px 12px;font-size:11.5px"><span class="key-badge">A/D</span> Steer &amp; Drift &nbsp;|&nbsp; <span class="key-badge">SPACE/SHIFT</span> Nitro Boost &nbsp;|&nbsp; <span class="key-badge">J/CLICK</span> Fire Bumper Weapons</div>
+    </div>
+
+    <!-- Stage Clear + Between-Level Upgrade Modal -->
+    <div id="stage-screen" class="screen-modal hidden">
+      <h2 class="title-banner" style="color:#00e676;font-size:30px;margin-bottom:4px" id="fa-clear-title">LEVEL CLEARED!</h2>
+      <p style="font-size:12.5px;color:#cbd5e1;margin-bottom:6px" id="fa-clear-sub">Exit Gate entered! Invest earned coins into Hero Buildup before the next sector:</p>
+      <div class="fa-char-banner" id="fa-clear-charbar"></div>
+      <div class="fa-shop-grid" id="fa-clear-shop"></div>
+      <div style="margin-top:6px">
+        <button id="btn-next-stage" class="btn">DRIVE NEXT STAGE ▶</button>
+        <button class="fa-mini-btn" id="fa-btn-back-hub-clear">🗺️ LEVEL SELECT</button>
+      </div>
+    </div>
+
+    <!-- Game Over Screen -->
+    <div id="gameover-screen" class="screen-modal hidden">
+      <h2 class="title-banner" style="color:#ff3b30;font-size:32px">MISSION FAILED</h2>
+      <p style="color:#cbd5e1;margin-bottom:8px;font-size:13px" id="fa-gameover-sub">Your hero took fatal damage. Spend Coins in Armory or retry!</p>
+      <div class="fa-char-banner" id="fa-over-charbar"></div>
+      <div class="fa-shop-grid" id="fa-over-shop"></div>
+      <div style="margin-top:6px">
+        <button id="btn-restart" class="btn">RETRY LEVEL ↺</button>
+        <button class="fa-mini-btn" id="fa-btn-back-hub-over">🗺️ LEVEL SELECT</button>
+      </div>
+    </div>
+
+    <!-- Campaign Victory Screen -->
+    <div id="victory-screen" class="screen-modal hidden">
+      <h1 class="title-banner" style="color:#ffd600;font-size:34px">★ ALL 20 LEVELS CONQUERED! ★</h1>
+      <p style="color:#00e676;margin-bottom:10px;font-size:14px" id="fa-victory-sub">LEGENDARY CAMPAIGN VICTORY!</p>
+      <div class="fa-char-banner" id="fa-vic-charbar"></div>
+      <div style="margin-top:10px">
+        <button id="btn-replay" class="btn">PLAY AGAIN (NEW GAME+) ↺</button>
+        <button class="fa-mini-btn" id="fa-btn-back-hub-vic">🗺️ LEVEL SELECT</button>
+      </div>
+    </div>
+    
+  </div>
+
+  <script>
+  (function() {
+    
+    // === FLASH ARCADE PROGRESSION & CHARACTER BUILDUP ENGINE ===
+    const FA_GAME_ID = "neon-drift-overdrive";
+    const FA_SAVE_KEY = "flashArcade_save_" + FA_GAME_ID;
+    const FA_UPGRADE_DEFS = [{key:"hp",label:"CHASSIS +35",desc:"Max Car Armor HP"},{key:"dmg",label:"RAM & MISSILES",desc:"Collision & Weapon DMG"},{key:"spd",label:"TURBO +10%",desc:"Handling & Top Speed"},{key:"rate",label:"NITRO REGEN",desc:"Boost & Fire Cadence"},{key:"spec",label:"DRIFT MAGNET",desc:"Aura, Pickup & Crit"}];
+    const FA_TIERS = ["RECRUIT", "OPERATIVE", "VETERAN", "VANGUARD", "APEX LEGEND"];
+
+    function faDefaultSave() {
+      return {
+        unlockedLevel: 1,
+        completedLevels: [],
+        stars: {},
+        xp: 0,
+        coins: 120,
+        charLevel: 1,
+        highScore: 0,
+        sandboxUnlocked: false,
+        upgrades: { hp: 0, dmg: 0, spd: 0, rate: 0, spec: 0 }
+      };
+    }
+
+    function faLoadSave() {
+      try {
+        const raw = localStorage.getItem(FA_SAVE_KEY);
+        if (!raw) return faDefaultSave();
+        const parsed = JSON.parse(raw);
+        const def = faDefaultSave();
+        return {
+          ...def,
+          ...parsed,
+          upgrades: { ...def.upgrades, ...(parsed.upgrades || {}) }
+        };
+      } catch (e) {
+        return faDefaultSave();
+      }
+    }
+
+    let faSave = faLoadSave();
+    let faMuted = false;
+    let faSelectedLevel = Math.min(20, faSave.unlockedLevel || 1);
+
+    function faPersist() {
+      try {
+        localStorage.setItem(FA_SAVE_KEY, JSON.stringify(faSave));
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({ type: "FA_PROGRESS", gameId: FA_GAME_ID, save: faSave }, "*");
+        }
+      } catch (e) {}
+    }
+
+    function faXpForNext(lvl) {
+      return 120 + (lvl - 1) * 90;
+    }
+
+    function faAddRewards(xpGain, coinGain, scoreVal) {
+      faSave.xp += Math.max(0, Math.floor(xpGain));
+      faSave.coins += Math.max(0, Math.floor(coinGain));
+      if (scoreVal > faSave.highScore) faSave.highScore = Math.floor(scoreVal);
+      while (faSave.xp >= faXpForNext(faSave.charLevel)) {
+        faSave.xp -= faXpForNext(faSave.charLevel);
+        faSave.charLevel++;
+        faSave.coins += 60;
+      }
+      faPersist();
+    }
+
+    function faMarkLevelComplete(lvlNum, starsCount, scoreVal) {
+      if (!faSave.completedLevels.includes(lvlNum)) {
+        faSave.completedLevels.push(lvlNum);
+      }
+      faSave.stars[lvlNum] = Math.max(faSave.stars[lvlNum] || 0, starsCount || 3);
+      if (lvlNum >= faSave.unlockedLevel && lvlNum < 20) {
+        faSave.unlockedLevel = lvlNum + 1;
+      }
+      faAddRewards(85 + lvlNum * 15, 75 + lvlNum * 12, scoreVal);
+    }
+
+    function faBuyUpgrade(key) {
+      const cur = faSave.upgrades[key] || 0;
+      if (cur >= 5) return false;
+      const cost = 60 + cur * 55;
+      if (faSave.coins < cost) return false;
+      faSave.coins -= cost;
+      faSave.upgrades[key] = cur + 1;
+      faPersist();
+      return true;
+    }
+
+    function faGetStats() {
+      const u = faSave.upgrades;
+      const lvlBonus = (faSave.charLevel - 1);
+      const totalPower = u.hp + u.dmg + u.spd + u.rate + u.spec + lvlBonus;
+      const tierIdx = totalPower >= 16 ? 4 : totalPower >= 11 ? 3 : totalPower >= 6 ? 2 : totalPower >= 2 ? 1 : 0;
+      return {
+        maxHp: 220 + (u.hp * 35) + (lvlBonus * 12),
+        dmgMult: 1 + (u.dmg * 0.22) + (lvlBonus * 0.05),
+        spdMult: 1 + (u.spd * 0.10),
+        rateMult: 1 + (u.rate * 0.12),
+        specLvl: u.spec,
+        magnetBonus: u.spec * 14,
+        critChance: 0.05 + u.spec * 0.06,
+        tierIdx,
+        tierName: FA_TIERS[tierIdx]
+      };
+    }
+
+    function faDrawHeroAura(ctx, x, y, radius, frame) {
+      const st = faGetStats();
+      if (st.tierIdx <= 0) return;
+      ctx.save();
+      const colors = ["#94a3b8", "#00e5ff", "#76ff03", "#d500f9", "#ffd600"];
+      const col = colors[st.tierIdx];
+      const pulse = Math.sin(frame * 0.12) * 3;
+      ctx.strokeStyle = col;
+      ctx.globalAlpha = 0.35 + st.tierIdx * 0.1;
+      ctx.lineWidth = 1.5 + st.tierIdx * 0.5;
+      ctx.beginPath();
+      ctx.arc(x, y, radius + 6 + pulse, 0, Math.PI * 2);
+      ctx.stroke();
+      if (st.tierIdx >= 3) {
+        for (let i = 0; i < st.tierIdx; i++) {
+          const ang = frame * 0.06 + (i * Math.PI * 2) / st.tierIdx;
+          const ox = x + Math.cos(ang) * (radius + 11);
+          const oy = y + Math.sin(ang) * (radius + 11);
+          ctx.fillStyle = col;
+          ctx.beginPath();
+          ctx.arc(ox, oy, 2.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      ctx.restore();
+    }
+
+    function faRenderLevelGrid(containerId, selectedLvl, onSelect) {
+      const el = document.getElementById(containerId);
+      if (!el) return;
+      el.innerHTML = "";
+      for (let i = 1; i <= 20; i++) {
+        const btn = document.createElement("button");
+        const unlocked = faSave.sandboxUnlocked || i <= faSave.unlockedLevel;
+        const cleared = faSave.completedLevels.includes(i);
+        const isBoss = (i % 5 === 0);
+        btn.className = "fa-lvl-btn" + (i === selectedLvl ? " active" : "") + (cleared ? " cleared" : "") + (isBoss ? " boss" : "");
+        btn.disabled = !unlocked;
+        const starStr = cleared ? "★".repeat(faSave.stars[i] || 3) : (isBoss ? "BOSS" : (unlocked ? "OPEN" : "🔒"));
+        btn.innerHTML = `<span>LV ${i}</span><span style="font-size:9px;opacity:0.85">${starStr}</span>`;
+        btn.onclick = () => onSelect(i);
+        el.appendChild(btn);
+      }
+    }
+
+    function faRenderShop(containerId, charBarId, onChanged) {
+      const bar = document.getElementById(charBarId);
+      const st = faGetStats();
+      const nextXp = faXpForNext(faSave.charLevel);
+      const pct = Math.min(100, Math.round((faSave.xp / nextXp) * 100));
+      if (bar) {
+        bar.innerHTML = `
+          <div style="text-align:left">
+            <strong style="color:#ffd600">LV.${faSave.charLevel} ${st.tierName}</strong>
+            <span style="color:#94a3b8;margin-left:6px">HP:${st.maxHp} | DMG:x${st.dmgMult.toFixed(1)}</span>
+          </div>
+          <div class="fa-xp-bar"><div class="fa-xp-fill" style="width:${pct}%"></div></div>
+          <div style="color:#ffd600;font-weight:900">🪙 ${faSave.coins}</div>
+        `;
+      }
+      const grid = document.getElementById(containerId);
+      if (!grid) return;
+      grid.innerHTML = "";
+      for (const def of FA_UPGRADE_DEFS) {
+        const lvl = faSave.upgrades[def.key] || 0;
+        const cost = 60 + lvl * 55;
+        const maxed = lvl >= 5;
+        const card = document.createElement("div");
+        card.className = "fa-upg-card";
+        let pips = "";
+        for (let p = 0; p < 5; p++) pips += `<div class="fa-pip ${p < lvl ? 'on' : ''}"></div>`;
+        card.innerHTML = `
+          <div class="fa-upg-title">${def.label}</div>
+          <div class="fa-upg-desc">${def.desc}</div>
+          <div class="fa-upg-pips">${pips}</div>
+          <button class="fa-upg-btn" ${(maxed || faSave.coins < cost) ? "disabled" : ""}>
+            ${maxed ? "MAXED" : "UPGRADE 🪙" + cost}
+          </button>
+        `;
+        card.querySelector("button").onclick = () => {
+          if (faBuyUpgrade(def.key)) {
+            faRenderShop(containerId, charBarId, onChanged);
+            if (onChanged) onChanged();
+          }
+        };
+        grid.appendChild(card);
+      }
+    }
+
+    function faWireHub(opts) {
+      const tabLvls = document.getElementById("fa-tab-levels");
+      const tabShop = document.getElementById("fa-tab-shop");
+      const paneLvls = document.getElementById("fa-pane-levels");
+      const paneShop = document.getElementById("fa-pane-shop");
+      const biomeLbl = document.getElementById("fa-biome-label");
+
+      function refreshHub() {
+        faRenderLevelGrid("fa-level-grid", faSelectedLevel, (lvl) => {
+          faSelectedLevel = lvl;
+          refreshHub();
+        });
+        faRenderShop("fa-start-shop", "fa-start-charbar", () => {
+          if (opts.onUpgrade) opts.onUpgrade();
+        });
+        if (biomeLbl && opts.getBiomeLabel) {
+          biomeLbl.innerText = opts.getBiomeLabel(faSelectedLevel);
+        }
+      }
+
+      if (tabLvls && tabShop) {
+        tabLvls.onclick = () => {
+          tabLvls.classList.add("active"); tabShop.classList.remove("active");
+          paneLvls.classList.remove("fa-hidden"); paneShop.classList.add("fa-hidden");
+        };
+        tabShop.onclick = () => {
+          tabShop.classList.add("active"); tabLvls.classList.remove("active");
+          paneShop.classList.remove("fa-hidden"); paneLvls.classList.add("fa-hidden");
+          refreshHub();
+        };
+      }
+
+      const unlockBtn = document.getElementById("fa-btn-unlock-all");
+      if (unlockBtn) {
+        unlockBtn.onclick = () => {
+          faSave.sandboxUnlocked = !faSave.sandboxUnlocked;
+          unlockBtn.innerText = faSave.sandboxUnlocked ? "🔒 RESTORE LOCKS" : "🔓 UNLOCK ALL 20 (PRACTICE)";
+          faPersist();
+          refreshHub();
+        };
+      }
+
+      const muteBtn = document.getElementById("fa-btn-mute");
+      if (muteBtn) {
+        muteBtn.onclick = () => {
+          faMuted = !faMuted;
+          muteBtn.innerText = faMuted ? "🔇 MUTED" : "🔊 SOUND";
+        };
+      }
+
+      const liveArmoryBtn = document.getElementById("fa-btn-armory-live");
+      if (liveArmoryBtn) {
+        liveArmoryBtn.onclick = () => {
+          if (opts.onPauseToHub) opts.onPauseToHub();
+          document.getElementById("start-screen").classList.remove("hidden");
+          document.getElementById("stage-screen").classList.add("hidden");
+          document.getElementById("gameover-screen").classList.add("hidden");
+          document.getElementById("victory-screen").classList.add("hidden");
+          refreshHub();
+        };
+      }
+
+      ["fa-btn-back-hub-clear", "fa-btn-back-hub-over", "fa-btn-back-hub-vic"].forEach(id => {
+        const b = document.getElementById(id);
+        if (b) b.onclick = () => {
+          if (opts.onPauseToHub) opts.onPauseToHub();
+          document.getElementById("stage-screen").classList.add("hidden");
+          document.getElementById("gameover-screen").classList.add("hidden");
+          document.getElementById("victory-screen").classList.add("hidden");
+          document.getElementById("start-screen").classList.remove("hidden");
+          refreshHub();
+        };
+      });
+
+      refreshHub();
+      return { refreshHub };
+    }
+
+    window.addEventListener("message", (ev) => {
+      if (ev.data && ev.data.type === "FA_SET_MUTE") {
+        faMuted = !!ev.data.muted;
+        const m = document.getElementById("fa-btn-mute");
+        if (m) m.innerText = faMuted ? "🔇 MUTED" : "🔊 SOUND";
+      }
+    });
+    
+
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    let audioCtx = null;
+    function initAudio() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+    }
+    const sfx = {
+      tone(type, f1, f2, dur, vol) {
+        if (faMuted || !audioCtx) return;
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+        osc.type = type; osc.frequency.setValueAtTime(f1, now);
+        osc.frequency.exponentialRampToValueAtTime(Math.max(25, f2), now + dur);
+        g.gain.setValueAtTime(vol, now); g.gain.exponentialRampToValueAtTime(0.01, now + dur);
+        osc.connect(g); g.connect(audioCtx.destination);
+        osc.start(now); osc.stop(now + dur + 0.01);
+      },
+      crash() { this.tone('sawtooth', 140, 28, 0.25, 0.3); },
+      boost() { this.tone('sawtooth', 260, 780, 0.2, 0.16); },
+      gate() { this.tone('sine', 420, 880, 0.45, 0.26); }
+    };
+
+    const CIRCUITS = [
+      { name: "NEON TOKYO HIGHWAY", bg: "#090b16", railA: "#ff007f", railB: "#00f0ff" },
+      { name: "SUNSET CANYON DRIFT", bg: "#1a0b12", railA: "#ff6d00", railB: "#ffd600" },
+      { name: "CYBER MIDNIGHT RAIN", bg: "#06121c", railA: "#00e5ff", railB: "#7c4dff" },
+      { name: "ALPINE NEON PASS", bg: "#0d1724", railA: "#00e676", railB: "#00f0ff" },
+      { name: "APEX GRAND FINALE", bg: "#1c0612", railA: "#ffd600", railB: "#ff007f" }
+    ];
+
+    const STAGES = [];
+    for (let i = 0; i < 20; i++) {
+      const c = CIRCUITS[Math.floor(i / 4)];
+      const lvl = i + 1;
+      const isBoss = (lvl % 5 === 0);
+      STAGES.push({
+        num: lvl,
+        title: `STAGE ${lvl}: ${c.name}${isBoss ? ' [BOSS]' : ''}`,
+        circuit: c,
+        killsNeeded: 7 + Math.floor(lvl * 0.65),
+        pointsNeeded: 360 + lvl * 100,
+        speedMult: 1 + lvl * 0.035,
+        hasBoss: isBoss
+      });
+    }
+
+    let currentStageIndex = 0;
+    let gameState = 'START';
+    let roadOffset = 0;
+    const roadWidth = 480;
+    const roadLeft = (860 - roadWidth) / 2;
+    const roadRight = roadLeft + roadWidth;
+
+    const player = {
+      x: 430, y: 465, width: 38, height: 64, angle: 0, vx: 0,
+      baseSpeed: 180, currentSpeed: 180, hp: 220, maxHp: 220, nitro: 100, maxNitro: 100,
+      isBoosting: false, weapon: 'BUMPER', weaponAmmo: Infinity,
+      killsThisStage: 0, pointsThisStage: 0, totalScore: 0, shootCooldown: 0
+    };
+
+    let rivalCars = [], projectiles = [], particles = [], skidMarks = [], droppedItems = [], boostPads = [];
+    let activeBoss = null, spawnTimer = 0, padTimer = 0, gameFrame = 0;
+    const finishGate = { y: -150, height: 42, active: false };
+
+    const keys = {};
+    window.addEventListener('keydown', (e) => {
+      keys[e.code] = true;
+      if ((e.code === 'ShiftLeft' || e.code === 'Space') && gameState === 'RACING') player.isBoosting = true;
+      if (e.code === 'KeyJ' && gameState === 'RACING') firePlayerWeapon();
+    });
+    window.addEventListener('keyup', (e) => {
+      keys[e.code] = false;
+      if (e.code === 'ShiftLeft' || e.code === 'Space') player.isBoosting = false;
+    });
+    canvas.addEventListener('mousedown', (e) => {
+      initAudio();
+      if (e.button === 0 && gameState === 'RACING') firePlayerWeapon();
+    });
+
+    function applyHeroStats(fullHeal) {
+      const st = faGetStats();
+      player.maxHp = st.maxHp;
+      if (fullHeal) { player.hp = player.maxHp; player.nitro = 100; }
+    }
+
+    function checkGateUnlock() {
+      const cur = STAGES[currentStageIndex];
+      const badge = document.getElementById('gate-badge');
+      if (!finishGate.active && player.killsThisStage >= cur.killsNeeded && player.pointsThisStage >= cur.pointsNeeded && !activeBoss) {
+        finishGate.active = true; finishGate.y = -70; sfx.gate();
+        badge.innerHTML = 'FINISH GATE: OPEN! DRIVE IN 🏁'; badge.style.color = '#00e676';
+      }
+    }
+
+    function spawnCarDrop(x, y) {
+      const roll = Math.random();
+      if (roll < 0.45) {
+        const types = ['ROCKETS', 'EMP', 'REPAIR'];
+        droppedItems.push({ x, y, type: types[Math.floor(Math.random()*types.length)], isWeapon: true, duration: 5.0, maxDuration: 5.0, vy: 2.3, radius: 17 });
+      } else {
+        droppedItems.push({ x, y, type: 'COIN', isWeapon: false, duration: 6.5, maxDuration: 6.5, vy: 2.3, radius: 13 });
+      }
+    }
+
+    function firePlayerWeapon() {
+      if (player.shootCooldown > 0) return;
+      initAudio();
+      const st = faGetStats();
+      const mult = st.dmgMult * (Math.random() < st.critChance ? 1.6 : 1);
+      if (player.weapon === 'ROCKETS') {
+        projectiles.push({ x: player.x - 14, y: player.y - 30, vx: 0, vy: -15, dmg: Math.round(48 * mult), color: '#ff007f' });
+        projectiles.push({ x: player.x + 14, y: player.y - 30, vx: 0, vy: -15, dmg: Math.round(48 * mult), color: '#ff007f' });
+        player.shootCooldown = Math.max(6, Math.round(14 / st.rateMult)); player.weaponAmmo -= 2; sfx.boost();
+      } else if (player.weapon === 'EMP') {
+        rivalCars.forEach(car => {
+          if (Math.hypot(car.x - player.x, car.y - player.y) < 175) { car.hp -= Math.round(60 * mult); car.stunTimer = 50; }
+        });
+        if (activeBoss && Math.hypot(activeBoss.x - player.x, activeBoss.y - player.y) < 200) activeBoss.hp -= Math.round(55 * mult);
+        player.shootCooldown = Math.max(10, Math.round(22 / st.rateMult)); player.weaponAmmo--; sfx.crash();
+      } else {
+        // Built-in Twin Pulse Blasters so player always has tactical ranged option
+        projectiles.push({ x: player.x, y: player.y - 30, vx: 0, vy: -14, dmg: Math.round(24 * mult), color: '#00f0ff' });
+        player.shootCooldown = Math.max(8, Math.round(16 / st.rateMult)); sfx.boost();
+      }
+      if (player.weapon !== 'BUMPER' && player.weaponAmmo <= 0) { player.weapon = 'BUMPER'; player.weaponAmmo = Infinity; }
+      updateUI();
+    }
+
+    function spawnRival() {
+      const cur = STAGES[currentStageIndex];
+      spawnTimer++;
+      if (spawnTimer < Math.max(38, 65 - currentStageIndex)) return;
+      spawnTimer = 0;
+      const laneW = roadWidth / 4, lane = Math.floor(Math.random() * 4);
+      const scale = 1 + currentStageIndex * 0.1;
+      rivalCars.push({
+        x: roadLeft + laneW * lane + laneW / 2, y: -80, width: 34, height: 60,
+        vy: 2.3 + Math.random() * 1.4, vx: (Math.random() - 0.5) * 1.2,
+        hp: Math.round(42 * scale), maxHp: Math.round(42 * scale),
+        color: ['#00e676', '#ff1744', '#ffd600', '#d500f9'][Math.floor(Math.random() * 4)], stunTimer: 0
+      });
+      if (cur.hasBoss && !activeBoss && player.killsThisStage >= cur.killsNeeded - 2) {
+        const bhp = 360 + cur.num * 45;
+        activeBoss = { x: 430, y: -120, targetY: 120, width: 60, height: 96, hp: bhp, maxHp: bhp, vx: 2.3, name: `SYNDICATE ENFORCER MK-${cur.num}` };
+      }
+    }
+
+    function wreckRivalCar(car) {
+      sfx.crash();
+      player.killsThisStage++; player.pointsThisStage += 60; player.totalScore += 60;
+      faAddRewards(16, 20, player.totalScore);
+      for (let i = 0; i < 16; i++) {
+        const a = Math.random() * Math.PI * 2, s = Math.random() * 4.5 + 1.5;
+        particles.push({ x: car.x, y: car.y, vx: Math.cos(a)*s, vy: Math.sin(a)*s, life: 1, decay: 0.04, color: '#ff6d00', size: 3.5 });
+      }
+      spawnCarDrop(car.x, car.y); checkGateUnlock(); updateUI();
+    }
+
+    function killBoss() {
+      sfx.crash();
+      player.killsThisStage += 3; player.pointsThisStage += 450; player.totalScore += 450;
+      faAddRewards(90, 125, player.totalScore);
+      for (let i = 0; i < 35; i++) {
+        const a = Math.random() * Math.PI * 2, s = Math.random() * 6 + 2;
+        particles.push({ x: activeBoss.x, y: activeBoss.y, vx: Math.cos(a)*s, vy: Math.sin(a)*s, life: 1.1, decay: 0.03, color: '#ffd600', size: 5 });
+      }
+      spawnCarDrop(activeBoss.x, activeBoss.y);
+      activeBoss = null; checkGateUnlock(); updateUI();
+    }
+
+    let lastTs = 0;
+    function loop(ts) {
+      requestAnimationFrame(loop);
+      if (!lastTs) lastTs = ts;
+      const dt = Math.min(2.2, (ts - lastTs) / 16.6667);
+      lastTs = ts;
+      gameFrame++;
+      if (gameState === 'RACING' || gameState === 'GATE_CROSS') update(dt);
+      render();
+    }
+    requestAnimationFrame(loop);
+
+    function update(dt) {
+      const cur = STAGES[currentStageIndex], st = faGetStats();
+      const spdNorm = (player.currentSpeed / 180) * cur.speedMult;
+      roadOffset = (roadOffset + 8 * spdNorm * dt) % 60;
+
+      if (player.isBoosting && player.nitro > 0) {
+        player.currentSpeed = 245 * st.spdMult; player.nitro = Math.max(0, player.nitro - 0.55 * dt);
+      } else {
+        player.currentSpeed = 180 * st.spdMult; player.nitro = Math.min(100, player.nitro + (0.18 * st.rateMult) * dt);
+      }
+
+      let steer = 0;
+      if (keys['KeyA'] || keys['ArrowLeft']) steer -= 1;
+      if (keys['KeyD'] || keys['ArrowRight']) steer += 1;
+      if (steer !== 0) {
+        player.vx += steer * 0.9 * st.spdMult * dt; player.angle = steer * 0.16;
+        if (Math.abs(player.vx) > 3.2) {
+          player.pointsThisStage += 0.45 * dt; player.totalScore += 0.45 * dt;
+          if (gameFrame % 4 === 0) skidMarks.push({ x: player.x - 12, y: player.y + 24, life: 1 }, { x: player.x + 12, y: player.y + 24, life: 1 });
+        }
+      } else {
+        player.vx *= Math.pow(0.88, dt); player.angle *= Math.pow(0.82, dt);
+      }
+      player.x += player.vx * dt;
+      if (player.x - player.width / 2 < roadLeft) { player.x = roadLeft + player.width / 2; player.vx = 4; damagePlayer(8); }
+      else if (player.x + player.width / 2 > roadRight) { player.x = roadRight - player.width / 2; player.vx = -4; damagePlayer(8); }
+
+      // Speed boost pads
+      padTimer += dt;
+      if (padTimer > 120) {
+        padTimer = 0;
+        boostPads.push({ x: roadLeft + 60 + Math.random() * (roadWidth - 120), y: -40, w: 40, h: 50 });
+      }
+      for (let i = boostPads.length - 1; i >= 0; i--) {
+        const bp = boostPads[i]; bp.y += 4.5 * spdNorm * dt;
+        if (Math.abs(player.x - bp.x) < 34 && Math.abs(player.y - bp.y) < 42) {
+          player.nitro = Math.min(100, player.nitro + 25); player.pointsThisStage += 40; sfx.boost(); boostPads.splice(i, 1); checkGateUnlock(); updateUI(); continue;
+        }
+        if (bp.y > 640) boostPads.splice(i, 1);
+      }
+
+      if (finishGate.active) {
+        finishGate.y += 2.8 * spdNorm * dt;
+        if (gameState === 'RACING' && player.y < finishGate.y + finishGate.height && player.y > finishGate.y - 10) {
+          gameState = 'GATE_CROSS'; sfx.gate(); setTimeout(completeStage, 450);
+        }
+      }
+
+      for (let i = droppedItems.length - 1; i >= 0; i--) {
+        const it = droppedItems[i]; it.y += it.vy * spdNorm * dt; it.duration -= dt / 60;
+        if (it.duration <= 0) { droppedItems.splice(i, 1); continue; }
+        const dist = Math.hypot(player.x - it.x, player.y - it.y);
+        if (dist < player.width / 2 + it.radius + st.magnetBonus * 0.4) {
+          sfx.boost();
+          if (it.type === 'COIN') { player.pointsThisStage += 100; player.totalScore += 100; faAddRewards(12, 16, player.totalScore); }
+          else if (it.type === 'REPAIR') player.hp = Math.min(player.maxHp, player.hp + 65);
+          else { player.weapon = it.type; player.weaponAmmo = 24; }
+          checkGateUnlock(); updateUI(); droppedItems.splice(i, 1);
+        }
+      }
+
+      spawnRival();
+      for (let i = rivalCars.length - 1; i >= 0; i--) {
+        const car = rivalCars[i];
+        if (car.stunTimer > 0) car.stunTimer -= dt;
+        else { car.y += car.vy * spdNorm * dt; car.x += car.vx * dt; if (car.x < roadLeft + 24 || car.x > roadRight - 24) car.vx *= -1; }
+        if (Math.abs(player.x - car.x) < (player.width + car.width) / 2 && Math.abs(player.y - car.y) < (player.height + car.height) / 2) {
+          car.hp -= Math.round(28 * st.dmgMult); damagePlayer(10);
+          if (player.x < car.x) { player.x -= 8; car.x += 8; } else { player.x += 8; car.x -= 8; }
+          if (car.hp <= 0) { wreckRivalCar(car); rivalCars.splice(i, 1); continue; }
+        }
+        if (car.y > 660) rivalCars.splice(i, 1);
+      }
+
+      if (activeBoss) {
+        if (activeBoss.y < activeBoss.targetY) activeBoss.y += 1.4 * dt;
+        activeBoss.x += activeBoss.vx * dt;
+        if (activeBoss.x < roadLeft + 40 || activeBoss.x > roadRight - 40) activeBoss.vx *= -1;
+        if (Math.abs(player.x - activeBoss.x) < 46 && Math.abs(player.y - activeBoss.y) < 68) {
+          damagePlayer(18); activeBoss.hp -= Math.round(18 * st.dmgMult); sfx.crash();
+          if (activeBoss.hp <= 0) killBoss();
+        }
+      }
+
+      if (player.shootCooldown > 0) player.shootCooldown -= dt;
+      for (let i = projectiles.length - 1; i >= 0; i--) {
+        const p = projectiles[i]; p.x += p.vx * dt; p.y += p.vy * dt;
+        if (p.y < -30) { projectiles.splice(i, 1); continue; }
+        let hit = false;
+        for (let c = rivalCars.length - 1; c >= 0; c--) {
+          const car = rivalCars[c];
+          if (Math.abs(p.x - car.x) < car.width / 2 + 6 && Math.abs(p.y - car.y) < car.height / 2 + 6) {
+            car.hp -= p.dmg; hit = true;
+            if (car.hp <= 0) { wreckRivalCar(car); rivalCars.splice(c, 1); }
+            break;
+          }
+        }
+        // Fixed Boss Projectile Collision!
+        if (!hit && activeBoss && Math.abs(p.x - activeBoss.x) < activeBoss.width / 2 + 6 && Math.abs(p.y - activeBoss.y) < activeBoss.height / 2 + 6) {
+          activeBoss.hp -= p.dmg; hit = true;
+          if (activeBoss.hp <= 0) killBoss();
+        }
+        if (hit) projectiles.splice(i, 1);
+      }
+
+      for (let i = skidMarks.length - 1; i >= 0; i--) { skidMarks[i].y += 5 * spdNorm * dt; skidMarks[i].life -= 0.015 * dt; if (skidMarks[i].life <= 0) skidMarks.splice(i, 1); }
+      for (let i = particles.length - 1; i >= 0; i--) { particles[i].x += particles[i].vx * dt; particles[i].y += particles[i].vy * dt; particles[i].life -= particles[i].decay * dt; if (particles[i].life <= 0) particles.splice(i, 1); }
+      if (gameFrame % 12 === 0) { checkGateUnlock(); updateUI(); }
+    }
+
+    function damagePlayer(amt) {
+      player.hp -= amt; updateUI();
+      if (player.hp <= 0) gameOver();
+    }
+
+    function updateUI() {
+      const cur = STAGES[currentStageIndex], st = faGetStats();
+      document.getElementById('hp-bar').style.width = Math.max(0, (player.hp / player.maxHp) * 100) + '%';
+      document.getElementById('nitro-bar').style.width = Math.max(0, player.nitro) + '%';
+      document.getElementById('hp-val').innerText = `${Math.ceil(player.hp)}/${player.maxHp}`;
+      document.getElementById('nitro-val').innerText = `${Math.ceil(player.nitro)}%`;
+      document.getElementById('hud-char').innerText = `LV.${faSave.charLevel} ${st.tierName}`;
+      document.getElementById('stage-title').innerText = cur.title;
+      document.getElementById('kills-val').innerText = `${player.killsThisStage}/${cur.killsNeeded}`;
+      document.getElementById('points-val').innerText = `${Math.floor(player.pointsThisStage)}/${cur.pointsNeeded}`;
+      document.getElementById('weapon-name').innerText = player.weapon;
+      document.getElementById('weapon-ammo').innerText = player.weapon === 'BUMPER' ? 'INF' : player.weaponAmmo;
+      document.getElementById('speed-val').innerText = `${Math.floor(player.currentSpeed)} KM/H`;
+    }
+
+    function completeStage() {
+      const lvl = currentStageIndex + 1;
+      faMarkLevelComplete(lvl, player.hp > player.maxHp * 0.7 ? 3 : 2, player.totalScore);
+      if (lvl >= 20) {
+        gameState = 'VICTORY';
+        faRenderShop('fa-clear-shop', 'fa-vic-charbar', null);
+        document.getElementById('victory-screen').classList.remove('hidden');
+      } else {
+        gameState = 'STAGE_CLEAR';
+        document.getElementById('fa-clear-title').innerText = `STAGE ${lvl} CONQUERED!`;
+        faRenderShop('fa-clear-shop', 'fa-clear-charbar', () => applyHeroStats(false));
+        document.getElementById('stage-screen').classList.remove('hidden');
+      }
+      hubCtrl.refreshHub();
+    }
+
+    function gameOver() {
+      gameState = 'GAMEOVER';
+      faRenderShop('fa-over-shop', 'fa-over-charbar', () => applyHeroStats(false));
+      document.getElementById('gameover-screen').classList.remove('hidden');
+    }
+
+    function resetStageForPlay(idx) {
+      currentStageIndex = Math.max(0, Math.min(19, idx));
+      applyHeroStats(true);
+      player.x = 430; player.vx = 0; player.angle = 0; player.killsThisStage = 0; player.pointsThisStage = 0;
+      finishGate.active = false; finishGate.y = -150;
+      rivalCars = []; projectiles = []; droppedItems = []; boostPads = []; activeBoss = null;
+      document.getElementById('gate-badge').innerHTML = 'FINISH GATE: LOCKED 🔒';
+      document.getElementById('gate-badge').style.color = '#ff5252';
+      updateUI(); gameState = 'RACING';
+    }
+
+    function render() {
+      const c = STAGES[currentStageIndex].circuit;
+      ctx.fillStyle = c.bg; ctx.fillRect(0, 0, 860, 590);
+      ctx.fillStyle = '#181b29'; ctx.fillRect(roadLeft, 0, roadWidth, 590);
+      ctx.strokeStyle = c.railA; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(roadLeft, 0); ctx.lineTo(roadLeft, 590); ctx.stroke();
+      ctx.strokeStyle = c.railB; ctx.beginPath(); ctx.moveTo(roadRight, 0); ctx.lineTo(roadRight, 590); ctx.stroke();
+
+      ctx.strokeStyle = 'rgba(255,255,255,0.3)'; ctx.lineWidth = 3; ctx.setLineDash([28, 28]); ctx.lineDashOffset = -roadOffset;
+      for (let i = 1; i <= 3; i++) { const lx = roadLeft + (roadWidth / 4) * i; ctx.beginPath(); ctx.moveTo(lx, 0); ctx.lineTo(lx, 590); ctx.stroke(); }
+      ctx.setLineDash([]);
+
+      boostPads.forEach(bp => {
+        ctx.fillStyle = 'rgba(0, 240, 255, 0.35)'; ctx.fillRect(bp.x - 20, bp.y - 25, 40, 50);
+        ctx.fillStyle = '#00f0ff'; ctx.font = 'bold 16px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('▲▲', bp.x, bp.y + 6);
+      });
+      skidMarks.forEach(sm => { ctx.fillStyle = `rgba(10,10,15,${sm.life*0.6})`; ctx.fillRect(sm.x - 3, sm.y, 6, 12); });
+
+      if (finishGate.active) {
+        ctx.fillStyle = 'rgba(0,230,118,0.28)'; ctx.fillRect(roadLeft - 8, finishGate.y, roadWidth + 16, finishGate.height);
+        ctx.strokeStyle = '#00e676'; ctx.lineWidth = 4; ctx.strokeRect(roadLeft - 8, finishGate.y, roadWidth + 16, finishGate.height);
+        ctx.fillStyle = '#00e676'; ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('◄◄◄ DRIVE THROUGH FINISH GATE ►►►', 430, finishGate.y - 8);
+      }
+
+      droppedItems.forEach(it => {
+        ctx.save(); ctx.translate(it.x, it.y);
+        ctx.strokeStyle = it.duration < 1.8 ? '#ff1744' : '#00f0ff'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.arc(0, 0, it.radius + 4, -Math.PI/2, -Math.PI/2 + Math.PI*2*(it.duration/it.maxDuration)); ctx.stroke();
+        ctx.fillStyle = '#111728'; ctx.beginPath(); ctx.arc(0, 0, it.radius, 0, Math.PI*2); ctx.fill();
+        ctx.fillStyle = '#ffd600'; ctx.font = '900 12px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(it.type === 'COIN' ? '$' : it.type[0], 0, 0);
+        ctx.fillStyle = '#fff'; ctx.font = 'bold 9px sans-serif'; ctx.fillText(it.duration.toFixed(1)+'s', 0, it.radius + 12);
+        ctx.restore();
+      });
+
+      rivalCars.forEach(car => {
+        ctx.save(); ctx.translate(car.x, car.y);
+        ctx.fillStyle = car.color; ctx.fillRect(-car.width/2, -car.height/2, car.width, car.height);
+        ctx.fillStyle = '#10141e'; ctx.fillRect(-car.width/2 + 4, -10, car.width - 8, 12);
+        ctx.fillStyle = '#ff1744'; ctx.fillRect(-16, -car.height/2 - 8, 32 * Math.max(0, car.hp/car.maxHp), 3);
+        ctx.restore();
+      });
+
+      if (activeBoss) {
+        ctx.save(); ctx.translate(activeBoss.x, activeBoss.y);
+        ctx.fillStyle = '#212121'; ctx.fillRect(-activeBoss.width/2, -activeBoss.height/2, activeBoss.width, activeBoss.height);
+        ctx.strokeStyle = '#ff007f'; ctx.lineWidth = 3; ctx.strokeRect(-activeBoss.width/2, -activeBoss.height/2, activeBoss.width, activeBoss.height);
+        ctx.fillStyle = '#00e676'; ctx.fillRect(-activeBoss.width/2, -activeBoss.height/2 - 14, activeBoss.width * Math.max(0, activeBoss.hp/activeBoss.maxHp), 6);
+        ctx.restore();
+      }
+
+      projectiles.forEach(p => { ctx.fillStyle = p.color; ctx.beginPath(); ctx.arc(p.x, p.y, 4, 0, Math.PI*2); ctx.fill(); });
+      particles.forEach(pt => { ctx.globalAlpha = Math.max(0, pt.life); ctx.fillStyle = pt.color; ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.size, 0, Math.PI*2); ctx.fill(); });
+      ctx.globalAlpha = 1;
+
+      faDrawHeroAura(ctx, player.x, player.y, 34, gameFrame);
+      ctx.save(); ctx.translate(player.x, player.y); ctx.rotate(player.angle);
+      ctx.fillStyle = faGetStats().tierIdx >= 3 ? '#ffd600' : '#ff007f';
+      ctx.fillRect(-player.width/2, -player.height/2, player.width, player.height);
+      ctx.fillStyle = '#00f0ff'; ctx.fillRect(-3, -player.height/2, 6, player.height);
+      ctx.fillStyle = '#0c101d'; ctx.fillRect(-player.width/2 + 5, -14, player.width - 10, 16);
+      ctx.restore();
+    }
+
+    const hubCtrl = faWireHub({
+      getBiomeLabel: (lvl) => STAGES[lvl - 1].title,
+      onUpgrade: () => { applyHeroStats(false); updateUI(); },
+      onPauseToHub: () => { gameState = 'START'; }
+    });
+
+    document.getElementById('btn-start').addEventListener('click', () => {
+      initAudio(); document.getElementById('start-screen').classList.add('hidden');
+      resetStageForPlay(faSelectedLevel - 1);
+    });
+    document.getElementById('btn-next-stage').addEventListener('click', () => {
+      document.getElementById('stage-screen').classList.add('hidden');
+      resetStageForPlay(currentStageIndex + 1);
+    });
+    document.getElementById('btn-restart').addEventListener('click', () => {
+      document.getElementById('gameover-screen').classList.add('hidden');
+      resetStageForPlay(currentStageIndex);
+    });
+    document.getElementById('btn-replay').addEventListener('click', () => {
+      document.getElementById('victory-screen').classList.add('hidden');
+      resetStageForPlay(0);
+    });
+
+    window.__FA_SIM__ = () => ({
+      gameId: FA_GAME_ID, totalLevels: STAGES.length, level: currentStageIndex + 1,
+      gameState, hp: player.hp, maxHp: player.maxHp, score: Math.floor(player.totalScore), kills: player.killsThisStage, gateUnlocked: finishGate.active,
+      charLevel: faSave.charLevel, coins: faSave.coins, upgrades: faSave.upgrades
+    });
+  })();
+  </script>
+</body>
+</html>
